@@ -60,3 +60,18 @@ for (const wayPoint of [0, 5, 4, 3, 2, 1]) {
 }
 
 console.log("part 2", dist);
+
+// part 2 alternate - limited by what the least favorable waypoint present is
+
+let worst = 'r';
+for (const wayPoint of [...'roygbv'].reverse()) {
+    if (lines[0].includes(wayPoint)) {
+        worst = wayPoint;
+        break;
+    }
+}
+
+const rem = toWaypointIndex(worst);
+const best = lines[0].length * 6 - rem
+
+console.log("part 2 alternate", best);
