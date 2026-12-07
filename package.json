@@ -1,0 +1,16 @@
+{
+  "author": "Kirk Waiblinger",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
