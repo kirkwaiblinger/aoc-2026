@@ -118,14 +118,32 @@ function part1(instructions: Instruction[]): number {
     return [...reachableNums].reduce((prev, next) => prev + next, 0);
 }
 
-if (import.meta.main) {
-    const inputFilePath = path.join(import.meta.dirname, 'input.txt');    
-    const contents = fs.readFileSync(inputFilePath, 'utf-8');
-    const lines = contents.split('\n');
-    assert.equal(lines.length, 1);
+function part2(instructions: Instruction[]): number {
+    const queue = [0];
+    const discovered = new Set(queue);
 
-    const instructions = parse(lines[0]);
-    console.log(instructions);
-    console.log(part1(instructions));
+    while (queue.length > 0) {
+        const currentValue = queue.shift()!;
+        for (const instruction of instructions) {
+            const newValue = evalInstruction(instruction, currentValue);
+            if (newValue > 9999) continue;
+            if (!discovered.has(newValue)) {
+                discovered.add(newValue);
+                queue.push(newValue);
+            }
+        }
+    }
+
+    return [...discovered].reduce((prev, next) => prev + next, 0);
 }
 
+const inputFilePath = path.join(import.meta.dirname, 'input.txt');    
+const contents = fs.readFileSync(inputFilePath, 'utf-8');
+const lines = contents.split('\n');
+assert.equal(lines.length, 1);
+
+const instructions = parse(lines[0]);
+// console.log(instructions);
+console.log(part1(instructions));
+
+console.log(part2(instructions));
