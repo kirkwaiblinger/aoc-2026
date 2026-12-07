@@ -12,5 +12,8 @@
   "type": "module",
   "devDependencies": {
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@types/node": "^26.6.11"
   }
 }
