@@ -74,16 +74,16 @@ assert(Math.pow(edgeNodes.size / 4, 2) === middleNodes.size, `Invalid dimensions
 
 
 const grid = new Array(sideCount).fill(0).map(() => new Array<string | undefined>(sideCount).fill(undefined));
-const placedSet = new Set<string>();
+const placedPositions = new Map<string, Vector>();
 
 const seedCorner = [...cornerNodes][0];
 const seedNeighbors = [...adjacencyMap.get(seedCorner)!];
 
 function placeNode(i: number, j: number, node: string): string {
-    assert(!placedSet.has(node));
+    assert(!placedPositions.has(node));
     assert(grid[i][j] == null);
     grid[i][j] = node;
-    placedSet.add(node);
+    placedPositions.set(node, [i, j]);
     return node;
 }
 
@@ -113,10 +113,10 @@ function fillNode(i: number, j: number): string {
         if (sharedNeighbors.length === 1) {
             return placeNode(i, j, sharedNeighbors[0]);
         } else if (sharedNeighbors.length === 2) {
-            if (placedSet.has(sharedNeighbors[0])) {
+            if (placedPositions.has(sharedNeighbors[0])) {
                 return placeNode(i, j, sharedNeighbors[1]);
             } else {
-                assert(placedSet.has(sharedNeighbors[1]));
+                assert(placedPositions.has(sharedNeighbors[1]));
                 return placeNode(i, j, sharedNeighbors[0]);
             }
         } else {
@@ -128,7 +128,7 @@ function fillNode(i: number, j: number): string {
 
         const iNeighborNeighbors = adjacencyMap.get(iNeighbor)!;
 
-        const unplacedINeighborNeighbors = [...iNeighborNeighbors.difference(placedSet)];
+        const unplacedINeighborNeighbors = [...iNeighborNeighbors.difference(placedPositions)];
         assert.equal(unplacedINeighborNeighbors.length, 1);
 
         return placeNode(i, j, unplacedINeighborNeighbors[0]);
@@ -140,7 +140,7 @@ function fillNode(i: number, j: number): string {
 
         const jNeighborNeighbors = adjacencyMap.get(jNeighbor)!;
 
-        const unplacedJNeighborNeighbors = [...jNeighborNeighbors.difference(placedSet)];
+        const unplacedJNeighborNeighbors = [...jNeighborNeighbors.difference(placedPositions)];
         assert.equal(unplacedJNeighborNeighbors.length, 1);
 
         return placeNode(i, j, unplacedJNeighborNeighbors[0]);
@@ -148,4 +148,67 @@ function fillNode(i: number, j: number): string {
 }
 
 const result = fillNode(centerCoordinate, centerCoordinate);
-console.log(result);
+console.log(result); // part 1
+
+fillNode(sideCount - 1, sideCount - 1); // fill the rest
+
+// function printPossiblePositionsOfNode(node: string) {
+//     console.log(`possible positions for node ${node}`)
+//     const [i, j] = placedPositions.get(node)!;
+//     console.log(`i: ${i} or ${sideCount - 1 - i} (0 based)`)
+//     console.log(`j: ${j} or ${sideCount - 1 - j} (0 based)`)
+//     console.log(`i: ${i + 1} or ${sideCount - i} (1 based)`);
+//     console.log(`j: ${j + 1} or ${sideCount - j} (1 based)`);
+// }
+
+// printPossiblePositionsOfNode('1');
+// printPossiblePositionsOfNode('2');
+// printPossiblePositionsOfNode('3');
+
+// None of these neatly correspond to the desired coordinate system....
+// Evidently, the coordinates are not necessarily grid-aligned. We may need to 
+// do a bit of linear algebra here.
+
+// Well, let's check if we can just translate and reflect, or if we need to include rotations as well.
+
+type Vector = [i: number, j: number];
+
+const desired1: Vector = [47, 30];
+const desired2: Vector = [29, 59];
+const desired3: Vector = [56, 35];
+
+const desiredPositions = new Map<string, Vector>([["1", desired1], ["2", desired2], ["3", desired3]])
+
+// function compareVectorDiffs(node1: string, node2: string) {
+//     const actualDiff = vectorDiff(placedPositions.get(node1)!,  placedPositions.get(node2)!);
+//     const desiredDiff = vectorDiff(desiredPositions.get(node1)!, desiredPositions.get(node2)!);
+
+//     console.log(`actual diff from ${node1} to ${node2}:`, actualDiff);
+//     console.log(`desired diff from ${node1} to ${node2}:`, desiredDiff)
+// }
+
+function vectorDiff(v1: Vector, v2: Vector): Vector {
+    return [v1[0] - v2[0], v1[1] - v2[1]];
+}
+
+function vectorAdd(v1: Vector, v2: Vector): Vector {
+    return [v1[0] + v2[0], v1[1] + v2[1]];
+}
+
+// compareVectorDiffs("1", "2");
+// compareVectorDiffs("2", "3");
+// compareVectorDiffs("1", "3");
+
+// Ah! So these are compatible with translation only!
+
+const translationVector = vectorDiff(desiredPositions.get("1")!, placedPositions.get("1")!);
+
+function toCorrectCoordinateSystem(vec: Vector) {
+    return vectorAdd(vec, translationVector);
+}
+
+for (const n of ["1", "2", "3"]) {
+    assert.deepStrictEqual(toCorrectCoordinateSystem(placedPositions.get(n)!), desiredPositions.get(n));
+}
+
+console.log(toCorrectCoordinateSystem(placedPositions.get("2026")!));
